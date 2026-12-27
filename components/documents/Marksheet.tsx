@@ -88,9 +88,8 @@ export function Marksheet({ d }: { d: MarksheetData }) {
         </div>
       </Box>
 
-      <div className="mt-auto flex items-end justify-between pt-6">
-        <div className="text-[10px] text-slate-600">{d.published_at && <>Date of Declaration: <strong>{dmy(d.published_at)}</strong></>}</div>
-        <SignLine label={<>Secretary / <span lang="hi" className="font-hindi">सचिव</span></>} sub="Indian Technical Vocational and Training Education Council" align="right" />
+      <div className="mt-auto flex items-end pt-6">
+        <SignLine label={<>Secretary / <span lang="hi" className="font-hindi">सचिव</span></>} sub="Indian Technical Vocational and Training Education Council" image="/signatures/secretary.png" align="right" />
       </div>
     </A4>
   );
