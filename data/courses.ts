@@ -1,4 +1,5 @@
-// Course catalogue (17 courses across 4 categories). Text is kept per language.
+// Built-in course catalogue. Text is kept per language. The superadmin can add more courses in the portal;
+// lib/courses.ts joins both lists, so use getCourses() from there to show every course.
 import type { IconName } from "@/components/Icon";
 import type { Locale } from "@/i18n/config";
 
@@ -356,6 +357,27 @@ export const courses: Course[] = [
     },
   },
 
+  {
+    slug: "food-production-cookery-bakery",
+    abbr: "CFP",
+    category: "vocational",
+    years: 1,
+    eligibility: TENTH,
+    name: { en: "Certificate Course in Food Production (Cookery / Bakery & Confectionery)", hi: "सर्टिफ़िकेट कोर्स इन फ़ूड प्रोडक्शन (कुकरी / बेकरी एंड कन्फ़ेक्शनरी)" },
+    summary: {
+      en: "A one-year certificate course in professional cooking, bakery and confectionery, with hands-on kitchen practice for hotels, restaurants and bakeries.",
+      hi: "प्रोफ़ेशनल कुकिंग, बेकरी और कन्फ़ेक्शनरी का एक वर्षीय सर्टिफ़िकेट पाठ्यक्रम, जिसमें होटल, रेस्टोरेंट और बेकरी के लिए किचन का व्यावहारिक अभ्यास कराया जाता है।",
+    },
+    learn: {
+      en: ["Basics of food production", "Indian and continental cookery", "Breads, cakes and pastries", "Confectionery and desserts", "Kitchen hygiene and food safety"],
+      hi: ["फ़ूड प्रोडक्शन की मूल बातें", "भारतीय और कॉन्टिनेंटल कुकरी", "ब्रेड, केक और पेस्ट्री", "कन्फ़ेक्शनरी और डेज़र्ट", "किचन की स्वच्छता और खाद्य सुरक्षा"],
+    },
+    careers: {
+      en: ["Commis chef / cook", "Baker", "Pastry and confectionery assistant", "Own bakery or food business"],
+      hi: ["कमी शेफ़ / कुक", "बेकर", "पेस्ट्री और कन्फ़ेक्शनरी सहायक", "अपनी बेकरी या फ़ूड व्यवसाय"],
+    },
+  },
+
   /* ── Teacher Training ── */
   {
     slug: "ntt",
@@ -421,9 +443,10 @@ export const courses: Course[] = [
   },
 ];
 
+/** Built-in courses only. */
 export const getCourse = (slug: string) => courses.find((c) => c.slug === slug);
 export const getCategory = (id: CategoryId) => categories.find((c) => c.id === id)!;
-export const coursesIn = (id: CategoryId) => courses.filter((c) => c.category === id);
+export const coursesIn = (courses: Course[], id: CategoryId) => courses.filter((c) => c.category === id);
 
 export function durationLabel({ years, months }: Pick<Course, "years" | "months">, lang: Locale) {
   if (months) return lang === "hi" ? `${months} माह` : `${months} ${months === 1 ? "Month" : "Months"}`;

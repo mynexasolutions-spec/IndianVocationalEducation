@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
-import { dbFail, ok, parseBody, unauthorized } from "@/lib/api";
+import { dbFail, fail, ok, parseBody, unauthorized } from "@/lib/api";
 import { getCollege } from "@/lib/auth";
+import { courseProblem } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { REGISTRATION_LIST_FIELDS } from "@/lib/fields";
 import { nextEnrollmentNo } from "@/lib/numbers";
@@ -27,6 +28,8 @@ export async function POST(req: NextRequest) {
   if (!college) return unauthorized();
   const { data, error } = await parseBody(req, registrationSchema);
   if (error) return error;
+  const problem = await courseProblem(data.course_slug);
+  if (problem) return fail(problem);
 
   try {
     const enrollment_no = await nextEnrollmentNo(college.center_code, data.academic_session);

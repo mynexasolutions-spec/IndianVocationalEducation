@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/components/portal/api";
-import { courseName } from "@/components/portal/courseName";
 import { usePortal } from "@/components/portal/PortalProvider";
 import type { RegistrationListItem } from "@/components/portal/types";
 import { Alert, Card, LinkButton, Loading, PageHeader, StatCard, StatusBadge, Table, td } from "@/components/portal/ui";
 
 export default function CollegeDashboard() {
-  const { lang, t, to } = usePortal();
+  const { t, to, courseName } = usePortal();
   const [regs, setRegs] = useState<RegistrationListItem[] | null>(null);
   const [error, setError] = useState("");
 
@@ -47,7 +46,7 @@ export default function CollegeDashboard() {
                 <tr key={r.id}>
                   <td className={`${td} font-mono text-xs`}>{r.enrollment_no}</td>
                   <td className={`${td} uppercase`}>{r.candidate_name}</td>
-                  <td className={td}>{courseName(r.course_slug, lang, true)}</td>
+                  <td className={td}>{courseName(r.course_slug, true)}</td>
                   <td className={td}><StatusBadge status={r.status} /></td>
                   <td className={td}><LinkButton small tone="secondary" href={to(`/college/applications/${r.id}`)}>{t.common.view}</LinkButton></td>
                 </tr>

@@ -1,5 +1,6 @@
 // Gathers what each document prints. Every function returns { data, collegeId } or { error }.
-import { durationLabel, getCourse } from "@/data/courses";
+import { durationLabel, type Course } from "@/data/courses";
+import { findCourse } from "./courses";
 import { db } from "./db";
 import type { AdmitCardData, DocStudent, EnrollmentFormData, MarksheetData } from "./document-types";
 import { sessionSubjects, type ExamSession } from "./exams";
@@ -10,8 +11,7 @@ type Result<T> = { data: T; collegeId: string } | { error: string };
 
 const COLLEGE = "college:colleges(name, center_code, address, district, state, pincode)";
 
-export function courseLabel(slug: string): string {
-  const c = getCourse(slug);
+function courseLabel(slug: string, c: Course | undefined): string {
   return c ? `${c.name.en.toUpperCase()} (${c.abbr})` : slug.toUpperCase();
 }
 
@@ -22,7 +22,7 @@ type RegRow = Record<string, unknown> & {
   college: DocStudent["college"];
 };
 
-function student(r: RegRow): DocStudent {
+function student(r: RegRow, course: Course | undefined): DocStudent {
   return {
     enrollment_no: r.enrollment_no as string,
     candidate_name: r.candidate_name as string,
@@ -31,7 +31,7 @@ function student(r: RegRow): DocStudent {
     dob: r.dob as string,
     photo_url: r.photo_url as string,
     signature_url: r.signature_url as string,
-    course_label: courseLabel(r.course_slug),
+    course_label: courseLabel(r.course_slug, course),
     academic_session: r.academic_session as string,
     college: r.college,
   };
@@ -41,12 +41,13 @@ export async function enrollmentFormData(regId: string): Promise<Result<Enrollme
   const { data } = await db.from("student_registrations").select(`${REGISTRATION_FIELDS}, ${COLLEGE}`).eq("id", regId).maybeSingle();
   if (!data) return { error: "Registration not found." };
   const r = data as unknown as RegRow;
+  const course = await findCourse(r.course_slug);
   return {
     collegeId: r.college_id,
     data: {
-      ...student(r),
+      ...student(r, course),
       status: r.status,
-      course_duration: durationLabel(getCourse(r.course_slug) ?? { years: 1 }, "en").toUpperCase(),
+      course_duration: durationLabel(course ?? { years: 1 }, "en").toUpperCase(),
       gender: r.gender as string,
       category: r.category as string,
       aadhaar_no: r.aadhaar_no as string,
@@ -93,7 +94,7 @@ export async function admitCardData(entryId: string): Promise<Result<AdmitCardDa
   return {
     collegeId: e.reg.college_id,
     data: {
-      ...student(e.reg),
+      ...student(e.reg, await findCourse(e.reg.course_slug)),
       academic_session: e.session.academic_session,
       entry_id: e.id,
       roll_no: e.roll_no,
@@ -134,7 +135,7 @@ export async function marksheetData(entryId: string): Promise<Result<MarksheetDa
   return {
     collegeId: e.reg.college_id,
     data: {
-      ...student(e.reg),
+      ...student(e.reg, await findCourse(e.reg.course_slug)),
       academic_session: e.session.academic_session,
       entry_id: e.id,
       roll_no: e.roll_no,

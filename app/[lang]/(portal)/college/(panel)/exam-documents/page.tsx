@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/components/portal/api";
-import { courseName } from "@/components/portal/courseName";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { Alert, Card, LinkButton, Loading, PageHeader, Pill, Table, td } from "@/components/portal/ui";
 
@@ -19,7 +18,7 @@ type Entry = {
 
 /** The college is the exam centre: it prints its students' admit cards and published marksheets here. */
 export default function CollegeExamDocumentsPage() {
-  const { lang, t, to } = usePortal();
+  const { t, to, courseName } = usePortal();
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState("");
 
@@ -47,7 +46,7 @@ export default function CollegeExamDocumentsPage() {
             return (
               <Card
                 key={sessionId}
-                title={`${courseName(s.course_slug, lang, true)} · ${t.subjects.yearN(list[0].year_no)} · ${s.academic_session}`}
+                title={`${courseName(s.course_slug, true)} · ${t.subjects.yearN(list[0].year_no)} · ${s.academic_session}`}
                 actions={<LinkButton small tone="secondary" href={to(`/print/admit-cards/${sessionId}`)} target="_blank">{t.exams.printAll} ↗</LinkButton>}
               >
                 <Table head={[t.fields.rollNo, t.fields.enrollmentNo, t.fields.candidateName, t.exams.admitCard, t.exams.result]}>

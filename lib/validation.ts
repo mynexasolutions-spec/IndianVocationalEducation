@@ -1,12 +1,15 @@
 // Request shapes shared by the forms (client) and the route handlers (server).
 import { z } from "zod";
-import { courses } from "@/data/courses";
 import { sessionYears } from "./session-years";
 
 const text = (min = 1, max = 200) => z.string().trim().min(min, "required").max(max, "too long");
 const optionalText = (max = 200) => z.string().trim().max(max, "too long").default("");
 
-export const courseSlug = z.string().refine((s) => courses.some((c) => c.slug === s), "unknown course");
+/** Only the shape: the route handlers check that the course exists with courseProblem() (lib/courses.ts). */
+export const courseSlug = z.string().min(1, "required").max(100);
+
+/** Durations the superadmin can give a new course. */
+export const COURSE_YEARS = [1, 2, 3] as const;
 export const academicSession = z
   .string()
   .trim()
@@ -72,6 +75,18 @@ export const collegeSchema = z.object({
   email: z.union([z.literal(""), z.string().trim().email("invalid email")]).default(""),
 });
 
+export const courseSchema = z.object({
+  name_en: text(3, 150),
+  name_hi: optionalText(150),
+  abbr: text(1, 20),
+  category: z.enum(["it", "vocational", "teacher", "allied"]),
+  years: z.coerce.number().int().min(COURSE_YEARS[0]).max(COURSE_YEARS[COURSE_YEARS.length - 1]),
+  eligibility_en: text(2, 200),
+  eligibility_hi: optionalText(200),
+  summary_en: optionalText(600),
+  summary_hi: optionalText(600),
+});
+
 export const subjectSchema = z
   .object({
     course_slug: courseSlug,
@@ -83,8 +98,7 @@ export const subjectSchema = z
     ca_max: z.coerce.number().int().min(0).max(100),
     sort_order: z.coerce.number().int().min(0).max(999).default(0),
   })
-  .refine((s) => s.theory_max + s.practical_max + s.ca_max === 100, "theory + practical + CA must be 100")
-  .refine((s) => s.year_no <= (courses.find((c) => c.slug === s.course_slug)?.years ?? 0), "this course has fewer years");
+  .refine((s) => s.theory_max + s.practical_max + s.ca_max === 100, "theory + practical + CA must be 100");
 
 export const examSessionSchema = z
   .object({
@@ -93,8 +107,7 @@ export const examSessionSchema = z
     academic_session: academicSession,
     session_label: text(3, 60),
     exam_year_label: text(2, 30),
-  })
-  .refine((s) => s.year_no <= (courses.find((c) => c.slug === s.course_slug)?.years ?? 0), "this course has fewer years");
+  });
 
 /** Result lookup: the roll number already identifies the year. */
 export const resultLookupSchema = z.object({

@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { dbFail, fail, ok, parseBody, unauthorized } from "@/lib/api";
 import { getCollege } from "@/lib/auth";
+import { courseProblem } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { loadRegistration } from "@/lib/registrations";
 import { registrationSchema } from "@/lib/validation";
@@ -22,6 +23,8 @@ export async function PUT(req: NextRequest, ctx: RouteContext<"/api/college/regi
   const { id } = await ctx.params;
   const { data, error } = await parseBody(req, registrationSchema);
   if (error) return error;
+  const problem = await courseProblem(data.course_slug);
+  if (problem) return fail(problem);
 
   const { data: current } = await db
     .from("student_registrations")

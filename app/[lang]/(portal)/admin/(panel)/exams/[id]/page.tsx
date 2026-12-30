@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/components/portal/api";
-import { courseName } from "@/components/portal/courseName";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { Alert, Button, Card, Input, LinkButton, Loading, PageHeader, Pill, Select, Table, td } from "@/components/portal/ui";
 
@@ -19,7 +18,7 @@ const SHIFTS = ["Morning (10:00 AM - 01:00 PM)", "Evening (02:00 PM - 05:00 PM)"
 
 export default function ExamSessionPage() {
   const { id } = useParams<{ id: string }>();
-  const { lang, t, to } = usePortal();
+  const { t, to, courseName } = usePortal();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("datesheet");
   const [session, setSession] = useState<Session | null>(null);
@@ -68,8 +67,8 @@ export default function ExamSessionPage() {
   return (
     <>
       <PageHeader
-        title={`${courseName(session.course_slug, lang, true)} · ${t.subjects.yearN(session.year_no)} · ${session.academic_session}`}
-        subtitle={`${courseName(session.course_slug, lang)} — ${session.session_label} · ${session.exam_year_label}`}
+        title={`${courseName(session.course_slug, true)} · ${t.subjects.yearN(session.year_no)} · ${session.academic_session}`}
+        subtitle={`${courseName(session.course_slug)} — ${session.session_label} · ${session.exam_year_label}`}
         actions={
           <>
             <LinkButton tone="secondary" href={to("/admin/exams")}>{t.common.back}</LinkButton>

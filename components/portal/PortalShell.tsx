@@ -15,6 +15,7 @@ const NAV: Record<Area, { path: string; key: keyof PortalDict["nav"] }[]> = {
     { path: "", key: "dashboard" },
     { path: "/applications", key: "applications" },
     { path: "/colleges", key: "colleges" },
+    { path: "/courses", key: "courses" },
     { path: "/subjects", key: "subjects" },
     { path: "/exams", key: "exams" },
   ],

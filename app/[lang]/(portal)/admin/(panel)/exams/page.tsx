@@ -2,9 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { courses, getCourse } from "@/data/courses";
 import { api } from "@/components/portal/api";
-import { courseName } from "@/components/portal/courseName";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { academicSessions, sessionYears } from "@/lib/session-years";
 import { Alert, Button, Card, Field, Input, LinkButton, Loading, Modal, PageHeader, Select, Table, td } from "@/components/portal/ui";
@@ -12,7 +10,7 @@ import { Alert, Button, Card, Field, Input, LinkButton, Loading, Modal, PageHead
 type Session = { id: string; course_slug: string; year_no: number; academic_session: string; session_label: string; exam_year_label: string; entry_count: number };
 
 export default function ExamsPage() {
-  const { lang, t, to } = usePortal();
+  const { lang, t, to, courses, getCourse, courseName } = usePortal();
   const router = useRouter();
   const [list, setList] = useState<Session[] | null>(null);
   const [error, setError] = useState("");
@@ -62,7 +60,7 @@ export default function ExamsPage() {
           <Table head={[t.fields.course, t.exams.yearOfCourse, t.fields.session, t.exams.sessionLabel, t.exams.examYear, t.exams.students, ""]} empty={shown.length === 0}>
             {shown.map((s) => (
               <tr key={s.id} className="hover:bg-slate-50">
-                <td className={`${td} font-medium`}>{courseName(s.course_slug, lang)}</td>
+                <td className={`${td} font-medium`}>{courseName(s.course_slug)}</td>
                 <td className={td}>{t.subjects.yearN(s.year_no)}</td>
                 <td className={td}>{s.academic_session}</td>
                 <td className={td}>{s.session_label}</td>

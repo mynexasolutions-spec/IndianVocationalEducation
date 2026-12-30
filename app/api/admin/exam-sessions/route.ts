@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { dbFail, fail, ok, parseBody, unauthorized } from "@/lib/api";
 import { getAdmin } from "@/lib/auth";
+import { courseProblem } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { examSessionSchema } from "@/lib/validation";
 
@@ -22,6 +23,8 @@ export async function POST(req: NextRequest) {
   if (!(await getAdmin(req))) return unauthorized();
   const { data, error } = await parseBody(req, examSessionSchema);
   if (error) return error;
+  const problem = await courseProblem(data.course_slug, data.year_no);
+  if (problem) return fail(problem);
   const { data: row, error: insErr } = await db.from("exam_sessions").insert(data).select("id").single();
   if (insErr?.code === "23505") return fail("An exam session for this course, year and academic session already exists.", 409);
   if (insErr) return dbFail("exam session insert", insErr);

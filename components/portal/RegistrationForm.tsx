@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { courses } from "@/data/courses";
 import { academicSessions } from "@/lib/session-years";
 import { INDIAN_STATES } from "@/lib/states";
 import { CATEGORIES, EDUCATION_LEVELS, GENDERS, registrationSchema, type RegistrationInput } from "@/lib/validation";
@@ -54,7 +53,7 @@ export function RegistrationForm({
   submitLabel: string;
   onSubmit: (data: RegistrationInput) => Promise<void>;
 }) {
-  const { lang, t } = usePortal();
+  const { lang, t, courses } = usePortal();
   const [f, setF] = useState<Form>({ ...EMPTY, ...initial });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");

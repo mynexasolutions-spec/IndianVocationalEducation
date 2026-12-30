@@ -9,6 +9,7 @@ import { courseOptions } from "@/data/courseOptions";
 import { contact } from "@/data/site";
 import { getDictionary, getLang, href } from "@/i18n";
 import { portalDictionaries } from "@/i18n/portal";
+import { getCourses } from "@/lib/courses";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
@@ -32,7 +33,7 @@ export default async function StudentZonePage() {
   const t = await getDictionary();
   const lang = await getLang();
   const s = t.studentPage;
-  const { options, bySlug } = courseOptions(lang);
+  const { options, bySlug } = courseOptions(await getCourses(), lang);
 
   return (
     <>

@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { dbFail, fail, ok, parseBody, unauthorized } from "@/lib/api";
 import { getAdmin } from "@/lib/auth";
+import { courseProblem } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { subjectSchema } from "@/lib/validation";
 import { SUBJECT_FIELDS } from "@/lib/fields";
@@ -10,6 +11,8 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/admin/subj
   const { id } = await ctx.params;
   const { data, error } = await parseBody(req, subjectSchema);
   if (error) return error;
+  const problem = await courseProblem(data.course_slug, data.year_no);
+  if (problem) return fail(problem);
   const { data: row, error: upErr } = await db
     .from("subjects")
     .update({ ...data, code: data.code.toUpperCase() })

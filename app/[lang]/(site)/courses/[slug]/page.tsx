@@ -6,15 +6,18 @@ import { Award, BriefcaseBusiness, Clock, GraduationCap, Hash, Languages, Layers
 import { CheckList } from "@/components/Blocks";
 import { CourseCard } from "@/components/CourseCard";
 import { PageHero } from "@/components/PageHero";
-import { courses, coursesIn, durationLabel, getCategory, getCourse } from "@/data/courses";
+import { courses, coursesIn, durationLabel, getCategory } from "@/data/courses";
 import { getDictionary, getLang, href } from "@/i18n";
+import { findCourse, getCourses } from "@/lib/courses";
 
 export async function generateStaticParams() {
+  // Courses added in the superadmin portal are rendered on their first visit.
   return courses.map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/courses/[slug]">): Promise<Metadata> {
-  const course = getCourse((await params).slug);
+  const { slug } = await params;
+  const course = await findCourse(slug);
   if (!course) return {};
   const lang = await getLang();
   return { title: `${course.name[lang]} (${course.abbr})`, description: course.summary[lang] };
@@ -55,14 +58,16 @@ function CourseSkeleton() {
 }
 
 async function CourseDetails({ params }: { params: Promise<{ slug: string }> }) {
-  const course = getCourse((await params).slug);
+  const { slug } = await params;
+  // Not from the cached list: right after a change, the first visit would still get the old one.
+  const course = await findCourse(slug);
   if (!course) notFound();
 
   const t = await getDictionary();
   const lang = await getLang();
   const p = t.coursesPage;
   const category = getCategory(course.category);
-  const related = coursesIn(course.category).filter((c) => c.slug !== course.slug);
+  const related = coursesIn(await getCourses(), course.category).filter((c) => c.slug !== course.slug);
 
   const facts = [
     ...(course.code ? [{ icon: Hash, label: t.common.courseId, value: course.code }] : []),
@@ -96,28 +101,32 @@ async function CourseDetails({ params }: { params: Promise<{ slug: string }> }) 
             ))}
           </dl>
 
-          <section aria-labelledby="learn-title">
-            <h2 id="learn-title" className="flex items-center gap-4 font-serif text-2xl font-black text-navy">
-              {p.learn} <span className="tricolor-line" aria-hidden="true" />
-            </h2>
-            <div className="mt-5">
-              <CheckList items={course.learn[lang]} />
-            </div>
-          </section>
+          {course.learn[lang].length > 0 && (
+            <section aria-labelledby="learn-title">
+              <h2 id="learn-title" className="flex items-center gap-4 font-serif text-2xl font-black text-navy">
+                {p.learn} <span className="tricolor-line" aria-hidden="true" />
+              </h2>
+              <div className="mt-5">
+                <CheckList items={course.learn[lang]} />
+              </div>
+            </section>
+          )}
 
-          <section aria-labelledby="careers-title">
-            <h2 id="careers-title" className="flex items-center gap-4 font-serif text-2xl font-black text-navy">
-              {p.careers} <span className="tricolor-line" aria-hidden="true" />
-            </h2>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-              {course.careers[lang].map((c) => (
-                <li key={c} className="flex items-center gap-3 rounded-lg bg-cream px-4 py-3 text-navy">
-                  <BriefcaseBusiness className="h-5 w-5 shrink-0 text-maroon" aria-hidden="true" />
-                  {c}
-                </li>
-              ))}
-            </ul>
-          </section>
+          {course.careers[lang].length > 0 && (
+            <section aria-labelledby="careers-title">
+              <h2 id="careers-title" className="flex items-center gap-4 font-serif text-2xl font-black text-navy">
+                {p.careers} <span className="tricolor-line" aria-hidden="true" />
+              </h2>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                {course.careers[lang].map((c) => (
+                  <li key={c} className="flex items-center gap-3 rounded-lg bg-cream px-4 py-3 text-navy">
+                    <BriefcaseBusiness className="h-5 w-5 shrink-0 text-maroon" aria-hidden="true" />
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
 
         <aside className="lg:sticky lg:top-44 lg:self-start">

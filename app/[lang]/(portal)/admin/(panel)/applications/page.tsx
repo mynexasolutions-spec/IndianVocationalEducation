@@ -2,9 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { courses } from "@/data/courses";
 import { api } from "@/components/portal/api";
-import { courseName } from "@/components/portal/courseName";
 import { usePortal } from "@/components/portal/PortalProvider";
 import type { RegistrationListItem } from "@/components/portal/types";
 import { Alert, Button, Card, Input, LinkButton, Loading, PageHeader, Select, StatusBadge, Table, fmtDate, td } from "@/components/portal/ui";
@@ -12,7 +10,7 @@ import { Alert, Button, Card, Input, LinkButton, Loading, PageHeader, Select, St
 const STATUSES = ["", "pending", "query", "approved", "rejected"] as const;
 
 export default function AdminApplicationsPage() {
-  const { lang, t, to } = usePortal();
+  const { lang, t, to, courses, courseName } = usePortal();
   const params = useSearchParams();
   const [filters, setFilters] = useState({ status: params.get("status") ?? "pending", college_id: "", course_slug: "", q: "" });
   const [page, setPage] = useState(0);
@@ -84,7 +82,7 @@ export default function AdminApplicationsPage() {
                   <td className={`${td} font-medium uppercase`}>{r.candidate_name}</td>
                   <td className={`${td} uppercase`}>{r.father_name}</td>
                   <td className={td} title={r.college?.name}>{r.college?.center_code}</td>
-                  <td className={td}>{courseName(r.course_slug, lang, true)}</td>
+                  <td className={td}>{courseName(r.course_slug, true)}</td>
                   <td className={td}>{r.academic_session}</td>
                   <td className={td}>{fmtDate(r.created_at, lang)}</td>
                   <td className={td}><StatusBadge status={r.status} /></td>

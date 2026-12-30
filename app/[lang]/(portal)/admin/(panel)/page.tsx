@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/components/portal/api";
-import { courseName } from "@/components/portal/courseName";
 import { usePortal } from "@/components/portal/PortalProvider";
 import type { RegistrationListItem } from "@/components/portal/types";
 import { Alert, Card, LinkButton, Loading, PageHeader, StatCard, StatusBadge, Table, fmtDate, td } from "@/components/portal/ui";
@@ -10,7 +9,7 @@ import { Alert, Card, LinkButton, Loading, PageHeader, StatCard, StatusBadge, Ta
 type Stats = { colleges: number; pending: number; query: number; approved: number; sessions: number; entries: number };
 
 export default function AdminDashboard() {
-  const { lang, t, to } = usePortal();
+  const { lang, t, to, courseName } = usePortal();
   const [stats, setStats] = useState<Stats | null>(null);
   const [pending, setPending] = useState<RegistrationListItem[]>([]);
   const [error, setError] = useState("");
@@ -51,7 +50,7 @@ export default function AdminDashboard() {
                     <td className={`${td} font-mono text-xs`}>{r.enrollment_no}</td>
                     <td className={`${td} uppercase`}>{r.candidate_name}</td>
                     <td className={td}>{r.college?.center_code}</td>
-                    <td className={td}>{courseName(r.course_slug, lang, true)}</td>
+                    <td className={td}>{courseName(r.course_slug, true)}</td>
                     <td className={td}>{fmtDate(r.created_at, lang)}</td>
                     <td className={td}><LinkButton small tone="secondary" href={to(`/admin/applications/${r.id}`)}>{t.common.view}</LinkButton></td>
                   </tr>

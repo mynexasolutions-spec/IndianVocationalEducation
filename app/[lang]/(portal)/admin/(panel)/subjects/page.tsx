@@ -1,7 +1,7 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { courses, getCourse } from "@/data/courses";
 import { api } from "@/components/portal/api";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { Alert, Button, Card, Field, Input, Loading, Modal, PageHeader, Select, Table, td } from "@/components/portal/ui";
@@ -10,8 +10,9 @@ type Subject = { id: string; course_slug: string; year_no: number; code: string;
 type Form = Omit<Subject, "id">;
 
 export default function SubjectsPage() {
-  const { lang, t } = usePortal();
-  const [course, setCourse] = useState(courses[0].slug);
+  const { lang, t, courses, getCourse } = usePortal();
+  const asked = useSearchParams().get("course");
+  const [course, setCourse] = useState(asked && getCourse(asked) ? asked : courses[0].slug);
   const [list, setList] = useState<Subject[] | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<Subject | "new" | null>(null);

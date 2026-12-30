@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { dbFail, fail, ok, parseBody, unauthorized } from "@/lib/api";
 import { getAdmin } from "@/lib/auth";
+import { courseProblem } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { SUBJECT_FIELDS } from "@/lib/fields";
 import { subjectSchema } from "@/lib/validation";
@@ -19,6 +20,8 @@ export async function POST(req: NextRequest) {
   if (!(await getAdmin(req))) return unauthorized();
   const { data, error } = await parseBody(req, subjectSchema);
   if (error) return error;
+  const problem = await courseProblem(data.course_slug, data.year_no);
+  if (problem) return fail(problem);
   const { data: row, error: insErr } = await db
     .from("subjects")
     .insert({ ...data, code: data.code.toUpperCase() })

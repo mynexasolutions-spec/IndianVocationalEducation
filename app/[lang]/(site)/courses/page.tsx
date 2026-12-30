@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { categories, coursesIn } from "@/data/courses";
 import { getDictionary, getLang } from "@/i18n";
+import { getCourses } from "@/lib/courses";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
@@ -15,6 +16,7 @@ export default async function CoursesPage() {
   const t = await getDictionary();
   const lang = await getLang();
   const p = t.coursesPage;
+  const courses = await getCourses();
 
   return (
     <>
@@ -35,7 +37,7 @@ export default async function CoursesPage() {
                 <span className="leading-tight">
                   <span className="block text-sm font-semibold text-navy">{c.name[lang]}</span>
                   <span className="text-xs text-slate-500">
-                    {coursesIn(c.id).length} {p.courseCount}
+                    {coursesIn(courses, c.id).length} {p.courseCount}
                   </span>
                 </span>
               </a>
@@ -78,7 +80,7 @@ export default async function CoursesPage() {
               </div>
             </div>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
-              {coursesIn(c.id).map((course) => (
+              {coursesIn(courses, c.id).map((course) => (
                 <CourseCard key={course.slug} course={course} lang={lang} t={t.common} />
               ))}
             </ul>

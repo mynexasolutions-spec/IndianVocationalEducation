@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { dmy } from "@/lib/document-types";
-import { courseName } from "./courseName";
 import { usePortal } from "./PortalProvider";
 import type { RegistrationDetail } from "./types";
 import { Card, Pill, StatusBadge, fmtDate } from "./ui";
 
 /** Read-only view of a registration with documents and exam record (admin and college). */
 export function RegistrationView({ r, showCollege }: { r: RegistrationDetail; showCollege?: boolean }) {
-  const { lang, t, to } = usePortal();
+  const { lang, t, to, courseName } = usePortal();
   const row = (label: string, value: React.ReactNode) => (
     <div className="grid grid-cols-[10rem_1fr] gap-2 border-b border-slate-100 py-1.5 text-sm last:border-0">
       <dt className="text-slate-500">{label}</dt>
@@ -79,7 +78,7 @@ export function RegistrationView({ r, showCollege }: { r: RegistrationDetail; sh
       <div className="space-y-5">
         <Card title={t.apps.courseSection}>
           <dl>
-            {row(t.fields.course, courseName(r.course_slug, lang))}
+            {row(t.fields.course, courseName(r.course_slug))}
             {row(t.fields.session, r.academic_session)}
             {showCollege && r.college && row(t.fields.college, `${r.college.name} (${r.college.center_code})`)}
             {row(t.fields.appliedOn, fmtDate(r.created_at, lang))}

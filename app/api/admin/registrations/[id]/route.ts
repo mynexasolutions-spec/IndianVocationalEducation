@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { dbFail, fail, ok, parseBody, unauthorized } from "@/lib/api";
 import { getAdmin } from "@/lib/auth";
+import { courseProblem } from "@/lib/courses";
 import { db } from "@/lib/db";
 import { loadRegistration } from "@/lib/registrations";
 import { registrationSchema } from "@/lib/validation";
@@ -32,6 +33,8 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/admin/regi
   const now = new Date().toISOString();
   let update: Record<string, unknown>;
   if (data.action === "update") {
+    const problem = await courseProblem(data.registration.course_slug);
+    if (problem) return fail(problem);
     update = { ...data.registration, academic_session: current.academic_session, updated_at: now };
   } else {
     if (data.action === "approve" && !current.self_declaration_url)
